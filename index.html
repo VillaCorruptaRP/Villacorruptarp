@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de Publicaciones - MTA</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #0f0f0f;
+      color: #fff;
+      display: flex;
+    }
+
+    /* Barra lateral */
+    .sidebar {
+      width: 220px;
+      background-color: #1a1a1a;
+      padding: 20px 10px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.5);
+    }
+
+    .sidebar button {
+      background-color: #292929;
+      color: white;
+      border: none;
+      padding: 12px;
+      margin: 8px 0;
+      cursor: pointer;
+      font-size: 16px;
+      border-radius: 6px;
+      transition: all 0.2s;
+    }
+
+    .sidebar button:hover {
+      background-color: #3b3b3b;
+      transform: scale(1.05);
+    }
+
+    /* Contenedor principal */
+    .content {
+      flex: 1;
+      padding: 30px;
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #00ffcc;
+    }
+
+    form {
+      background-color: #1a1a1a;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0, 255, 204, 0.3);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      max-width: 600px;
+    }
+
+    input[type="text"], input[type="file"] {
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+
+    input[type="text"] {
+      background-color: #292929;
+      color: white;
+    }
+
+    input[type="file"] {
+      background-color: #222;
+      color: #ccc;
+    }
+
+    button[type="submit"] {
+      background-color: #00ffcc;
+      color: #000;
+      border: none;
+      padding: 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.3s;
+    }
+
+    button[type="submit"]:hover {
+      background-color: #00ccaa;
+    }
+
+    .success {
+      color: #00ff88;
+      margin-top: 10px;
+    }
+
+    .error {
+      color: #ff4444;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <button onclick="setWebhook('anuncios')">ANUNCIOS</button>
+    <button onclick="setWebhook('tienda1')">TIENDA1</button>
+    <button onclick="setWebhook('tienda2')">TIENDA2</button>
+    <button onclick="setWebhook('tienda3')">TIENDA3</button>
+    <button onclick="setWebhook('tienda4')">TIENDA4</button>
+    <button onclick="setWebhook('actualizacion')">ᴀᴄᴛᴜᴀʟɪᴢᴀᴄɪᴏɴ</button>
+  </div>
+
+  <div class="content">
+    <h1>Panel de Publicaciones</h1>
+    <form id="discordForm">
+      <input type="text" id="message" placeholder="Escribe tu mensaje..." required />
+      <input type="file" id="file" accept="image/*" />
+      <button type="submit">Enviar</button>
+    </form>
+    <p id="status"></p>
+  </div>
+
+  <script>
+    // Webhooks configurados
+    const webhooks = {
+      anuncios: "https://discord.com/api/webhooks/1409208488189628478/VtNntNpYoqxec9kwasQQiyevxqngAJRS9tj8NYtGhd5Ua7cE2tfkHI4TIrmosmYEl8kk",
+      tienda1: "https://discord.com/api/webhooks/1409211036992540743/GrU-deacHfd4HrgxBxsGYzODWpdu3TnspUe9Yntu8UXtY46WPMAwhG6LS1A3v_mGQQ_x",
+      tienda2: "https://discord.com/api/webhooks/1409211129372217363/_-7AxO-bIyrUfNR5pjVit_t8r0JHECYb0lG8hXTyRoX0mOA6CaR29IRkAI9BvtU-6QPQ",
+      tienda3: "https://discord.com/api/webhooks/1409211536106459277/oeFNFC3zDOMKX_RHU2WkwJDqFcHT7hOFLfIk5-7pfHR6VSqNrHv9aFmupHcHrSSQlDoh",
+      tienda4: "https://discord.com/api/webhooks/1409211536106459277/oeFNFC3zDOMKX_RHU2WkwJDqFcHT7hOFLfIk5-7pfHR6VSqNrHv9aFmupHcHrSSQlDoh",
+      actualizacion: "https://discord.com/api/webhooks/1409210599925223674/uq5ZckHmRFJVjiten_HMg4u_BfQ0RDk8XBIHRB2N8NQVQPdp5i3Bcqbm_vWLtoyZjEHv"
+    };
+
+    let currentWebhook = webhooks.anuncios;
+
+    function setWebhook(type) {
+      currentWebhook = webhooks[type];
+      document.getElementById("status").textContent = "Escribiendo en: " + type.toUpperCase();
+    }
+
+    const form = document.getElementById("discordForm");
+    const status = document.getElementById("status");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const message = document.getElementById("message").value;
+      const fileInput = document.getElementById("file");
+      const formData = new FormData();
+
+      // Agregamos el mensaje
+      formData.append("content", message);
+
+      // Si hay archivo, lo agregamos también
+      if (fileInput.files.length > 0) {
+        formData.append("file", fileInput.files[0]);
+      }
+
+      try {
+        const response = await fetch(currentWebhook, {
+          method: "POST",
+          body: formData
+        });
+
+        if (response.ok) {
+          status.textContent = "✅ Mensaje enviado correctamente.";
+          status.className = "success";
+          form.reset();
+        } else {
+          status.textContent = "❌ Error al enviar el mensaje.";
+          status.className = "error";
+        }
+      } catch (error) {
+        status.textContent = "⚠️ No se pudo conectar al webhook.";
+        status.className = "error";
+      }
+    });
+  </script>
+</body>
+</html>
